@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>LEONIDA // แผนที่ของเรา V4</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{color-scheme:dark;--bg:#080b14;--panel:#111827;--panel2:#192338;--line:#29364d;--text:#f4f6ff;--muted:#9aa8c0;--accent:#ff4fa3;--accent2:#8b6cff;--gold:#ffc66d;--red:#ff7185;--radius:16px}
+*{box-sizing:border-box}html,body{height:100%;margin:0;background:var(--bg);color:var(--text);font:14px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
+body{background:radial-gradient(ellipse at 15% 0%,#29204a 0,transparent 42%),var(--bg)}
+#app{height:100%;display:grid;grid-template-columns:350px 1fr;grid-template-rows:64px 1fr;gap:0}
+header{grid-column:1/3;display:flex;align-items:center;gap:12px;padding:0 20px;background:#0c1020ee;border-bottom:1px solid #ffffff16;z-index:1000;box-shadow:0 8px 30px #0005;backdrop-filter:blur(18px)}
+.brand{font-weight:900;letter-spacing:2px;font-size:17px}.brand span{color:#ff70b7}.ver{font-size:10px;color:#ffd2e7;background:#ff4fa31c;border:1px solid #ff4fa355;padding:4px 9px;border-radius:30px;font-weight:700}#status{margin-left:auto;color:var(--muted);font-size:12px}
+aside{background:linear-gradient(180deg,#121a2b,#0e1524);border-right:1px solid #ffffff14;overflow:auto;padding:16px;z-index:500;scrollbar-width:thin;scrollbar-color:#39435b transparent}
+#map{height:100%;width:100%;background:#111827}.search{width:100%;background:#0a1020;border:1px solid #35415a;border-radius:13px;padding:13px 14px;color:var(--text);outline:none;font:inherit;transition:.2s}.search:focus{border-color:var(--accent);box-shadow:0 0 0 3px #ff4fa322}.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin:14px 0}
+.stat{background:linear-gradient(145deg,#202b43,#151e31);border:1px solid #ffffff12;border-radius:14px;padding:12px;box-shadow:0 5px 16px #0002}.stat b{display:block;font-size:23px;line-height:1.2;color:#ff80bc;font-variant-numeric:tabular-nums}.stat small{color:var(--muted);font-size:11px}
+h3{font-size:10px;letter-spacing:1.5px;color:#aab6d0;margin:20px 0 9px;text-transform:uppercase;font-weight:800}.layers{display:grid;grid-template-columns:1fr 1fr;gap:8px}.layer{display:flex;align-items:center;gap:8px;background:#182238;border:1px solid #ffffff12;padding:10px;border-radius:11px;font-size:12px;cursor:pointer;transition:.18s}.layer:has(input:checked){border-color:#ff4fa3;background:#43213d}.layer input{accent-color:#ff4fa3;width:15px;height:15px}
+.row{display:flex;gap:8px;margin-top:9px;flex-wrap:wrap}.btn{border:1px solid #34415a;background:#1a253b;color:var(--text);padding:10px 12px;border-radius:11px;cursor:pointer;font:600 12px/1.2 inherit;transition:transform .15s,border-color .15s,background .15s}.btn:active{transform:scale(.97)}.btn:hover{border-color:#ff75b9;background:#28334c}.btn.primary{background:linear-gradient(110deg,#e83e91,#8658ed);border:0;color:white;box-shadow:0 5px 16px #c13c9133}
+#results{margin-top:10px;display:flex;flex-direction:column;gap:8px}.result{border:1px solid #ffffff12;background:#172238;border-radius:12px;padding:11px;cursor:pointer;transition:.18s}.result:hover{border-color:#ff70b7;transform:translateY(-1px)}.result b{display:block;font-size:12px}.result small{color:var(--muted)}
+#detail{display:none;margin-top:13px;padding:14px;background:linear-gradient(145deg,#1d2942,#121b2e);border:1px solid #ff65ad66;border-radius:16px;box-shadow:0 10px 30px #0003}#detail h2{font-size:17px;margin:0 0 5px}#detail p{font-size:12px;color:#c5cde0;white-space:pre-wrap}#detailImage{width:100%;height:160px;display:block;object-fit:cover;border-radius:12px;margin:0 0 10px;background:#172338;border:1px solid #ffffff18}#detailImageNote{font-size:10px;color:var(--muted);margin:-5px 0 8px}
+#maptools{position:absolute;right:14px;top:78px;z-index:800;display:flex;flex-direction:column;gap:8px}#maptools button{background:#111a2deF;color:var(--text);border:1px solid #71809b66;border-radius:12px;padding:11px 13px;cursor:pointer;box-shadow:0 5px 18px #0005;backdrop-filter:blur(12px)}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#172238;color:var(--text);border:1px solid #ffffff20;border-radius:12px}.leaflet-popup-content{font-size:12px}.marker-dot{width:12px;height:12px;border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 3px #ff4fa366,0 0 14px #ff4fa3}
+#legend{position:absolute;bottom:14px;right:14px;background:#111a2deF;border:1px solid #71809b55;padding:9px 12px;border-radius:12px;color:#c2cbe0;font-size:11px;z-index:700;box-shadow:0 5px 18px #0005;backdrop-filter:blur(12px)}#fileInput{display:none}.foot{font-size:10px;color:#8290aa;margin-top:18px;line-height:1.6}
+#areaNotice{position:fixed;left:50%;top:22px;transform:translate(-50%,-16px);z-index:3000;min-width:190px;max-width:calc(100vw - 32px);padding:14px 22px;border:1px solid #ff72b766;border-radius:16px;background:linear-gradient(120deg,#21152fef,#111b31f2);box-shadow:0 12px 36px #0009,0 0 22px #ff4fa333;color:#fff;text-align:center;font-size:16px;font-weight:800;letter-spacing:.2px;opacity:0;pointer-events:none;transition:opacity .22s ease,transform .22s ease;backdrop-filter:blur(16px)}#areaNotice.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:760px){#app{grid-template-columns:1fr;grid-template-rows:56px 42% 1fr}header{grid-column:1;padding:0 13px}.brand{font-size:13px;letter-spacing:1.3px}.ver{font-size:9px;padding:3px 7px}#status{font-size:10px;max-width:36%;text-align:right}#map{grid-row:2}aside{grid-row:3;border-right:0;border-top:1px solid #ffffff18;padding:12px 13px 24px}.stats{grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0}.stat{padding:9px 7px;border-radius:11px}.stat b{font-size:17px}.stat small{font-size:9px}h3{margin:14px 0 7px;font-size:9px}.layers{gap:6px}.layer{padding:9px 7px;font-size:11px;border-radius:9px}.row{gap:6px}.btn{padding:9px 10px;font-size:11px}#results{display:grid;grid-template-columns:1fr 1fr;gap:7px}.result{padding:9px;border-radius:10px}#detail{padding:11px}#detailImage{height:130px}#maptools{top:66px;right:9px}#maptools button{padding:9px 10px;font-size:11px}#legend{right:9px;bottom:9px}}
+
+/* modern layout 1.7 */
+:root{--sheet:rgba(17,22,36,.97)}
+#app{display:block;position:relative;height:100%}
+#map{position:absolute;inset:0;height:100%}
+header{position:absolute;top:0;left:0;right:0;display:block;height:auto;padding:12px 12px 0;background:none;border:0;box-shadow:none;backdrop-filter:none;pointer-events:none}
+header>*{pointer-events:auto}
+.search{height:52px;border-radius:26px;padding:0 20px;font-size:16px;background:var(--sheet);border-color:#ffffff1f;box-shadow:0 6px 24px #0007}
+.layers{display:flex;gap:8px;overflow-x:auto;padding:10px 0;scrollbar-width:none}
+.layer{flex:none;min-height:40px;padding:0 16px;border-radius:20px;background:var(--sheet);font-size:13px;white-space:nowrap}
+.layer input{position:absolute;opacity:0;width:1px;height:1px}
+.layer:has(input:checked){background:#e83e91;border-color:#ff8cc4;font-weight:700}
+aside{position:absolute;left:0;right:0;bottom:0;height:88%;display:flex;flex-direction:column;padding:0;overflow:hidden;background:var(--sheet);border:0;border-radius:28px 28px 0 0;box-shadow:0 -8px 32px #0008;z-index:1001;transform:translateY(calc(100% - 92px));transition:transform .28s cubic-bezier(.2,.8,.2,1)}
+aside.half{transform:translateY(44%)} aside.full{transform:none}
+#grab{flex:none;height:28px;border:0;background:none;touch-action:none}
+#grab:after{content:"";display:block;width:40px;height:4px;border-radius:2px;background:#ffffff55;margin:auto}
+nav{flex:none;display:flex;gap:6px;margin:0 16px;padding:4px;border-radius:24px;background:#ffffff0d;height:52px}
+nav button{flex:1;border:0;border-radius:20px;background:none;color:var(--muted);font:600 14px inherit}
+nav button.on{background:#ffffff1c;color:#fff}
+.body{flex:1;overflow:auto;padding:14px 16px 32px;overscroll-behavior:contain}
+aside:not(.half):not(.full) .body{visibility:hidden}
+aside.half .body{padding-bottom:calc(44vh + 24px)}
+section{display:none} section.on{display:block}
+.stats{grid-template-columns:repeat(4,1fr);gap:8px;margin:0}.stat{padding:10px 6px;text-align:center}.stat b{font-size:18px}
+h3{font-size:13px;letter-spacing:0;text-transform:none}
+.btn{min-height:44px;border-radius:22px;padding:10px 18px;font-size:13px}
+#results{display:flex;flex-direction:column}.result{padding:14px;border-radius:16px}
+#detail{margin:0}#detail:not([style*="block"]){display:none}.empty{text-align:center;color:var(--muted)}section:has(#detail[style*="block"]) .empty{display:none}
+#detailImage{height:180px}
+#maptools{top:auto;bottom:108px;right:12px}
+#maptools button{width:48px;height:48px;padding:0;border-radius:16px;font-size:20px}
+#legend{display:none}
+#areaNotice{top:130px}
+.leaflet-bottom{bottom:92px}
+@media(min-width:760px){aside,aside.half,aside.full{top:12px;bottom:12px;left:12px;right:auto;width:380px;height:auto;transform:none;border-radius:24px}header{left:400px}#grab{visibility:hidden}aside .body,aside:not(.half):not(.full) .body{visibility:visible;padding-bottom:24px}#maptools{bottom:32px}.leaflet-bottom{bottom:0}}
+</style>
+</head>
+<body>
+<div id="app">
+<div id="map"><div id="startupNotice" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;background:#111d26;color:#e8f0f4;z-index:10"><div><b style="font-size:18px">กำลังเริ่มต้นแผนที่…</b><p style="color:#aab9c2">หากข้อความนี้ไม่หายไป ให้เปิดไฟล์ด้วย Safari หรือ Chrome โดยตรง<br>ไม่ใช่หน้าพรีวิวไฟล์ในแอป Files</p></div></div></div>
+
+<header><input id="search" class="search" type="search" placeholder="ค้นหาชื่อสถานที่ / เขต / กิจกรรม…" autocomplete="off"><div class="layers" id="layers">
+<label class="layer"><input type="checkbox" data-kind="all"> ทุกหมุด</label>
+<label class="layer"><input type="checkbox" data-kind="collectible"> ของสะสม</label>
+<label class="layer"><input type="checkbox" data-kind="activity"> กิจกรรม</label>
+<label class="layer"><input type="checkbox" data-kind="mission"> ภารกิจ</label>
+<label class="layer"><input type="checkbox" data-kind="vehicle"> ยานพาหนะ</label>
+<label class="layer"><input type="checkbox" data-kind="weapon"> อาวุธ</label>
+<label class="layer"><input type="checkbox" data-kind="place"> สถานที่</label>
+<label class="layer"><input type="checkbox" data-kind="gang"> ที่อยู่แก๊ง</label>
+<label class="layer"><input type="checkbox" data-kind="safe"> 🔐 ตู้เซฟและรหัส</label>
+<label class="layer"><input type="checkbox" data-kind="other"> อื่น ๆ</label>
+</div>
+</header>
+<aside id="sheet">
+<button id="grab" aria-label="ขยายหรือย่อแผง"></button>
+<nav><button data-tab="explore" class="on">สำรวจ</button><button data-tab="place">รายละเอียด</button><button data-tab="menu">เครื่องมือ</button></nav>
+<div class="body">
+<section data-page="explore" class="on"><div class="stats">
+ <div class="stat"><b id="total">—</b><small>สถานที่ทั้งหมด</small></div>
+ <div class="stat"><b id="shown">—</b><small>แสดงบนแผนที่</small></div>
+ <div class="stat"><b id="found">0</b><small>ค้นพบแล้ว</small></div>
+ <div class="stat"><b id="fav">0</b><small>รายการโปรด</small></div>
+</div>
+<h3>ผลการค้นหา</h3><div id="results"><div class="result"><small>พิมพ์ชื่อสถานที่หรือคำค้นที่ต้องการ</small></div></div>
+</section>
+<section data-page="place"><p class="empty">แตะหมุดบนแผนที่เพื่อดูรายละเอียด</p><div id="detail"><h2 id="dTitle"></h2><small id="dMeta"></small><img id="detailImage" alt="ภาพประกอบสถานที่"/><div id="detailImageNote">ภาพประกอบหมวดหมู่ · ไม่ใช่ภาพยืนยันสถานที่จริง</div><p id="dDesc"></p><div id="safeCodeBox" style="display:none;margin:10px 0;padding:12px;border:1px solid #d6a83b;border-radius:12px;background:#332a18"><b>🔐 รหัสตู้เซฟ</b><div id="safeCodeValue" style="font-size:28px;font-weight:800;letter-spacing:5px;margin:8px 0"></div><small id="safeCodeNote"></small><button class="btn" id="copySafeCode">คัดลอกรหัส</button></div><div class="row"><button class="btn primary" id="markFound">✓ ค้นพบแล้ว</button><button class="btn" id="toggleFav">☆ รายการโปรด</button><button class="btn" id="focusPin">ไปยังหมุด</button></div></div>
+</section>
+<section data-page="menu"><div class="brand">LEONIDA <span>MAP</span> <small class="ver">เวอร์ชัน 1.7.0</small></div><div id="status">กำลังโหลดข้อมูลแผนที่…</div><div class="row" style="align-items:center;justify-content:space-between;margin:8px 0"><small id="lastUpdated" style="color:var(--muted)">ยังไม่เคยอัปเดต</small><button class="btn primary" id="refreshData">↻ อัปเดตข้อมูล</button></div>
+<h3>การแสดงผลแผนที่</h3><div class="row">
+<button class="btn" id="day">แผนที่กลางวัน</button><button class="btn" id="night">แผนที่กลางคืน</button>
+<button class="btn" id="hideFound">ซ่อนที่พบแล้ว</button>
+</div>
+<h3>เครื่องมือแผนที่ส่วนตัว</h3>
+<div class="row"><button class="btn primary" id="addPin">＋ เพิ่มหมุดของฉัน</button><button class="btn" id="export">สำรองข้อมูล</button></div>
+<div class="row"><button class="btn" id="import">กู้คืนข้อมูล</button><button class="btn" id="reset">คืนค่าตัวกรอง</button></div>
+<input type="file" id="fileInput" accept=".json,application/json">
+<div class="foot">ข้อมูลตำแหน่งจาก Open GTA 6 Map (CC BY 4.0) และชุมชนผู้เล่น ตำแหน่งบางรายการอาจเป็นค่าประมาณและยังไม่ได้ตรวจสอบในเกม แผนที่นี้เป็นแฟนโปรเจกต์ ไม่เกี่ยวข้องกับ Rockstar Games</div>
+</section>
+</div>
+</aside>
+</div>
+<div id="areaNotice" role="status" aria-live="polite"></div>
+<div id="maptools"><button id="zoomIn">＋</button><button id="zoomOut">－</button><button id="home">⌂</button></div>
+<div id="legend">● หมุดสถานที่ &nbsp; ★ รายการโปรด &nbsp; ✓ ค้นพบแล้ว</div>
+<script>
+(function loadLeaflet(){
+ const urls=['https://unpkg.com/leaflet@1.9.4/dist/leaflet.js','https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js'];
+ let i=0;
+ function next(){
+  if(i>=urls.length){const n=document.getElementById('startupNotice');if(n)n.innerHTML='<div><b style="font-size:18px">โหลดระบบแผนที่ไม่สำเร็จ</b><p style="color:#aab9c2">กรุณาเชื่อมต่ออินเทอร์เน็ต และเปิดไฟล์ด้วย Safari หรือ Chrome<br>หากเปิดจากหน้าพรีวิว ให้กดแชร์ → เปิดใน Safari</p></div>';return;}
+  const sc=document.createElement('script');sc.src=urls[i++];sc.onload=startMap;sc.onerror=next;document.head.appendChild(sc);
+ }
+ function startMap(){
+  if(!window.L){next();return;}
+  const n=document.getElementById('startupNotice');if(n)n.remove();
+  runMap();
+ }
+ next();
+ function runMap(){
+const BASE='https://gta6.fbritoferreira.com';
+const map=L.map('map',{crs:L.CRS.Simple,minZoom:0,maxZoom:7,zoomControl:false,attributionControl:true});
+let tileStyle='night';
+const tile=L.tileLayer(`${BASE}/tiles/${tileStyle}/{z}/{z},{y},{x}.webp`,{tileSize:256,minZoom:0,maxZoom:7,maxNativeZoom:5,noWrap:true,attribution:'Map data & tiles: <a href="https://github.com/fbritoferreira/gta6" target="_blank">Open GTA 6 Map</a> (CC BY 4.0)'}).addTo(map);
+const bounds=[[-1024,0],[0,1024]]; map.fitBounds(bounds);
+const markers=L.layerGroup().addTo(map);
+const markerCanvas=L.canvas({padding:0.5});
+let renderToken=0;
+let all=[],visible=[],selected=null,hideFound=false,adding=false;
+const CACHE_KEY='leonida_locations_cache_v1', UPDATE_KEY='leonida_locations_updated_v1', UPDATE_INTERVAL=6*60*60*1000;
+let found=new Set(JSON.parse(localStorage.getItem('leonida_found_v2')||'[]'));
+let favs=new Set(JSON.parse(localStorage.getItem('leonida_favs_v2')||'[]'));
+let custom=JSON.parse(localStorage.getItem('leonida_custom_v2')||'[]');
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function kindGroup(p){if(p.safeCode)return'safe';const k=[p.kind,p.type,p.category,p.name,p.description,p.district].filter(Boolean).join(' ').toLowerCase();if(/gang|hideout|gang\s*house|gang\s*location|gang\s*territory|territory|crew|cartel|criminal\s*group|mc\s*club|แก๊ง|แก๊งค์|ที่อยู่แก๊ง|ฐานแก๊ง/.test(k))return'gang';if(/collect|hidden|secret|stunt|jump|letter|package|treasure|card|meteorite|doubloon|flamingo|mural|loot|scoop/.test(k))return'collectible';if(/mission|story|quest/.test(k))return'mission';if(/activity|race|sport|challenge|event|robbery|heist|fishing|shooting|golf|pool|tow/.test(k))return'activity';if(/vehicle|car|boat|plane|bike/.test(k))return'vehicle';if(/weapon|gun/.test(k))return'weapon';if(/place|shop|store|service|bar|restaurant|hotel|landmark|building|transport|atm|bank|gas station/.test(k))return'place';return'other'}
+function kindLabel(p){const g=kindGroup(p);return({safe:'ตู้เซฟและรหัส',collectible:'ของสะสม',mission:'ภารกิจ',activity:'กิจกรรม',vehicle:'ยานพาหนะ',weapon:'อาวุธ',place:'สถานที่',gang:'ที่อยู่แก๊ง',other:'ข้อมูลอื่น ๆ'})[g]||'ข้อมูลอื่น ๆ'}
+function thaiDescription(p){const d=String(p.description||'').trim();if(d && /[ก-๙]/.test(d))return d;const notes={safe:'จุดตู้เซฟในเกม · ตรวจสอบรหัสและเงื่อนไขภารกิจก่อนใช้งาน',gang:'จุดนี้เป็นที่ตั้งหรือพื้นที่ที่เกี่ยวข้องกับแก๊งในเกม ตรวจสอบบริเวณหมุดเพื่อดูฐานที่มั่นหรือพื้นที่ของแก๊ง',collectible:'จุดนี้เป็นตำแหน่งของสะสม สำรวจบริเวณหมุดเพื่อค้นหาและบันทึกว่าเก็บแล้ว',mission:'จุดนี้เกี่ยวข้องกับภารกิจในเกม สามารถเลือกหมุดเพื่อดูตำแหน่งบนแผนที่',activity:'จุดนี้เป็นกิจกรรมที่สามารถสำรวจหรือเข้าร่วมภายในเกม',vehicle:'จุดนี้เกี่ยวข้องกับยานพาหนะ ตรวจสอบบริเวณหมุดเพื่อค้นหา',weapon:'จุดนี้เกี่ยวข้องกับอาวุธ ตรวจสอบบริเวณหมุดเพื่อค้นหา',place:'จุดนี้เป็นสถานที่ที่มีข้อมูลอยู่ในแผนที่',other:'จุดนี้เป็นข้อมูลตำแหน่งจากฐานข้อมูลแผนที่'};return notes[kindGroup(p)]||notes.other}
+function color(p){return({safe:'#ffcc4d',collectible:'#e9c46a',mission:'#e76f51',activity:'#7ce0bd',vehicle:'#61a5fa',weapon:'#c77dff',place:'#f4a261',gang:'#ef6b73',other:'#a8b6c1'})[kindGroup(p)]}
+function detailImage(p){const candidates=[p.image,p.image_url,p.imageUrl,p.thumbnail,p.thumbnail_url,p.photo,p.photo_url,p.picture,p.media?.url,p.images?.[0]?.url,p.images?.[0]].filter(x=>typeof x==='string'&&x.trim());let real=candidates.find(x=>/^https:\/\//i.test(x));if(!real&&p.screenshot){const shot=typeof p.screenshot==='string'?p.screenshot.trim():'';if(shot&&/^https:\/\//i.test(shot))real=shot;else if(shot&&shot.startsWith('/'))real=BASE+shot;else if(shot&&shot.startsWith('screenshots/'))real=BASE+'/'+shot;else if(shot)real=BASE+'/screenshots/'+shot;else if(p.id)real=BASE+'/screenshots/'+String(p.id)+'.webp';}if(real)return {src:real,note:'ภาพจากอินเทอร์เน็ต · Open GTA 6 Map (ภาพจากชุมชนผู้เล่น)'};const g=kindGroup(p),labels={gang:'ที่อยู่แก๊ง',collectible:'ของสะสม',mission:'ภารกิจ',activity:'กิจกรรม',vehicle:'ยานพาหนะ',weapon:'อาวุธ',place:'สถานที่',other:'ข้อมูลอื่น ๆ'},icons={gang:'⌖',collectible:'✦',mission:'⚑',activity:'◈',vehicle:'▰',weapon:'⚔',place:'⌂',other:'◎'};const label=labels[g]||labels.other,icon=icons[g]||icons.other;const svg=`<svg xmlns='http://www.w3.org/2000/svg' width='900' height='420' viewBox='0 0 900 420'><defs><linearGradient id='a' x1='0' y1='0' x2='1' y2='1'><stop stop-color='#172b37'/><stop offset='1' stop-color='${color(p)}' stop-opacity='.65'/></linearGradient><pattern id='b' width='34' height='34' patternUnits='userSpaceOnUse'><path d='M34 0H0V34' fill='none' stroke='#ffffff' stroke-opacity='.08'/></pattern></defs><rect width='900' height='420' rx='24' fill='url(#a)'/><rect width='900' height='420' rx='24' fill='url(#b)'/><circle cx='450' cy='165' r='94' fill='#081018' fill-opacity='.48' stroke='${color(p)}' stroke-width='5'/><text x='450' y='205' text-anchor='middle' font-size='116' fill='${color(p)}'>${icon}</text><text x='450' y='330' text-anchor='middle' font-family='Arial,sans-serif' font-size='42' font-weight='700' fill='#f2f7fa'>${label}</text><text x='450' y='370' text-anchor='middle' font-family='Arial,sans-serif' font-size='18' fill='#c5d2d9'>LEONIDA // FIELD GUIDE</text></svg>`;return {src:'data:image/svg+xml;charset=UTF-8,'+encodeURIComponent(svg),note:'ภาพประกอบตามหมวดหมู่ · ไม่ใช่ภาพสถานที่จริง'}}
+let SAFE_CODES=[];
+const SAFE_CODES_FALLBACK_URL='https://raw.githubusercontent.com/cnv0983090136/LEONIDA-MAP/main/app/src/main/assets/safe-codes.json';
+const SAFE_CODES_CACHE='leonida_safe_codes_cache_v1';
+const SAFE_CODES_BUNDLED=[{"name":"Kingpin Bowling","code":"0300","district":"Port Gellhorn","status":"fixed","note":"รหัสคงที่ · เบาะแสจากแผนที่ที่ Brooks Boatworks"},{"name":"La Cascara Motel","code":"6969","district":"Port Gellhorn","status":"fixed","note":"รหัสคงที่ · เบาะแสจากแผนที่ที่ Brooks Boatworks"},{"name":"Brooks Boatworks","code":"6823","district":"Port Gellhorn","status":"fixed","note":"รหัสคงที่ · แผนที่บนผนังชั้นบน"},{"name":"Janjak's Garage","code":"4444","district":"La Perle","status":"fixed","note":"รหัสคงที่ · โน้ตบนตู้เย็นในสำนักงาน"},{"name":"Biker Hideout","code":"1982","district":"Belville","status":"fixed","note":"รหัสคงที่ · รายงานในคู่มือชุมชน"},{"name":"Farm Fix Meth Lab","code":"2121","district":"Belville","status":"fixed","note":"รหัสคงที่ · โน้ตในห้องแล็บ"},{"name":"Illegal Sneaker Trade","code":"4124","district":"La Perle","status":"fixed","note":"รหัสคงที่ · คู่มือชุมชน"},{"name":"Leonida Carrier Warehouse","code":"9256","district":"Balsero","status":"fixed","note":"รหัสคงที่ · คู่มือชุมชน"},{"name":"Casa Guardia","code":"1965","district":"Little Cuba","status":"fixed","note":"รหัสคงที่ · คู่มือชุมชน"},{"name":"Watson Bay Safe House","code":"1819","district":"Watson Bay","status":"fixed","note":"รหัสคงที่ · อีเมลในคอมพิวเตอร์ห้องครัว"},{"name":"Palmer Fishing Warehouse","code":"1886","district":"Bobcat Key","status":"reported","note":"มีรายงานรหัส · ควรตรวจสอบในเกม"},{"name":"Nova Auto Junkyard","code":"7777","district":"Hamlet","status":"fixed","note":"รหัสคงที่ · ตัวเลขบนผนังฝั่งตรงข้ามตู้เซฟ"},{"name":"Sunrise RV Park","code":"6769","district":"Pelican Valley","status":"fixed","note":"รหัสคงที่ · โน้ตในกระท่อม Kingfishers"},{"name":"Cottonmouth Lake trailer","code":"44017","district":"Grassrivers","status":"fixed","note":"รหัสคงที่ · โปสการ์ดในรถพ่วง"},{"name":"Stormy's safe","code":"7869","district":"Leonida","status":"reported","note":"มีรายงานรหัส · ควรตรวจสอบในเกม"},{"name":"Room 115","code":"4242","district":"Leonida","status":"reported","note":"มีรายงานรหัส · ควรตรวจสอบในเกม"},{"name":"Slum house","code":"9790","district":"Leonida","status":"reported","note":"มีรายงานรหัส · ควรตรวจสอบในเกม"},{"name":"Chatfield Storage","code":"5800","district":"Waxman Island","status":"fixed","note":"รหัสคงที่ · อีเมลบนแล็ปท็อปในตู้คอนเทนเนอร์"},{"name":"Saber Shipping Facility","code":"1122","district":"Balsero","status":"fixed","note":"รหัสคงที่ · คู่มือชุมชน"},{"name":"Saber Shipping Yard","code":"8046","district":"Little Cuba","status":"fixed","note":"รหัสคงที่ · คู่มือชุมชน"},{"name":"Pelican Valley research outpost","code":"0072","district":"Pelican Valley","status":"fixed","note":"รหัสคงที่ · ปริศนาในคอมพิวเตอร์ (รหัสผ่าน CLEAVES)"},{"name":"Marbelle Hotel","code":"955214","district":"Crosstown","status":"fixed","note":"รหัสคงที่ · โน้ตบนดาดฟ้า"},{"name":"Black Eagle warehouse","code":"031462","district":"Leonida","status":"fixed","note":"รหัสตู้เซฟ · ประตูใช้รหัส 789987"}];
+const SAFE_CODES_UPDATED='leonida_safe_codes_updated_v1';
+const SAFE_CODES_INTERVAL=6*60*60*1000;
+function applySafeCodes(items){SAFE_CODES=Array.isArray(items)?items:[];for(const p of all){delete p.safeCode;delete p.safeNote;delete p.safeDistrict;delete p.safeStatus;}attachSafeCodes();}
+function attachSafeCodes(){for(const item of SAFE_CODES){const target=all.find(p=>String(p.name||'').toLowerCase().includes(item.name.toLowerCase())||item.name.toLowerCase().includes(String(p.name||'').toLowerCase()));if(target){target.safeCode=item.code;target.safeNote=(item.status==='reported'?'มีรายงานรหัส · ':'รหัสยืนยันแบบคงที่ · ')+(item.note||'');target.safeDistrict=item.district;target.safeStatus=item.status||'reported';}}}
+async function refreshSafeCodes(force=false){try{const last=Number(localStorage.getItem(SAFE_CODES_UPDATED)||0);if(!force&&Date.now()-last<SAFE_CODES_INTERVAL)return;const r=await fetch(SAFE_CODES_FALLBACK_URL+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);const data=await r.json();if(!data||!Array.isArray(data.items))throw Error('รูปแบบข้อมูลไม่ถูกต้อง');applySafeCodes(data.items);localStorage.setItem(SAFE_CODES_CACHE,JSON.stringify(data.items));localStorage.setItem(SAFE_CODES_UPDATED,String(Date.now()));render();if(selected)select(selected);}catch(e){console.warn('Safe codes online update failed; using cached/local data',e);}}
+function loadSafeCodeCache(){try{const cached=JSON.parse(localStorage.getItem(SAFE_CODES_CACHE)||'null');applySafeCodes(Array.isArray(cached)?cached:SAFE_CODES_BUNDLED);}catch(e){applySafeCodes(SAFE_CODES_BUNDLED)}}
+function attachSafeCodes(){for(const item of SAFE_CODES){const target=all.find(p=>String(p.name||'').toLowerCase().includes(item.name.toLowerCase())||item.name.toLowerCase().includes(String(p.name||'').toLowerCase()));if(target){target.safeCode=item.code;target.safeNote=item.note;target.safeDistrict=item.district;}}}
+function save(){localStorage.setItem('leonida_found_v2',JSON.stringify([...found]));localStorage.setItem('leonida_favs_v2',JSON.stringify([...favs]));localStorage.setItem('leonida_custom_v2',JSON.stringify(custom));updateStats()}
+function idOf(p){return String(p.id??p.name+'_'+p.x+'_'+p.y)}
+function pointXY(p){return [-(Number(p.y)||0),Number(p.x)||0]}
+function isEnabled(p){let g=kindGroup(p);let cb=document.querySelector(`[data-kind="${g}"]`);let allcb=document.querySelector('[data-kind="all"]');return (allcb.checked||cb?.checked)&&(!hideFound||!found.has(idOf(p)))}
+function render(){
+ const token=++renderToken;
+ markers.clearLayers();
+ visible=all.filter(isEnabled);
+ $('shown').textContent=visible.length.toLocaleString();updateStats();
+ // วาดหมุดเป็น Canvas และแบ่งงานเป็นชุด เพื่อไม่ให้ WebView ค้างเมื่อมีข้อมูลจำนวนมาก
+ let index=0;
+ const batchSize=240;
+ function drawBatch(){
+  if(token!==renderToken)return;
+  const stop=Math.min(index+batchSize,visible.length);
+  for(;index<stop;index++){
+   const p=visible[index];
+   if(!Number.isFinite(Number(p.x))||!Number.isFinite(Number(p.y)))continue;
+   const id=idOf(p),g=kindGroup(p),c=color(p),isFav=favs.has(id),isFound=found.has(id);
+   const m=L.circleMarker(pointXY(p),{
+    renderer:markerCanvas,radius: isFav?8:7,weight:isFav?3:2,
+    color:isFav?'#ffe08a':'#ffffff',fillColor:isFound?'#8d9aa2':c,
+    fillOpacity:0.96,opacity:1,interactive:true
+   });
+   m.bindPopup(`<b>${esc(p.name||'ไม่ระบุชื่อสถานที่')}</b><br>${esc(p.district||kindLabel(p))}<br>${isFound?'✓ ค้นพบแล้ว':''}`);
+   m.on('click',()=>select(p));
+   m.addTo(markers);
+  }
+  if(index<visible.length){requestAnimationFrame(drawBatch);}
+  else{
+   for(const p of custom){
+    const m=L.circleMarker([p.lat,p.lng],{renderer:markerCanvas,radius:8,weight:2,color:'#7ce0bd',fillColor:'#ffffff',fillOpacity:1,interactive:true});
+    m.bindPopup(`<b>${esc(p.name)}</b><br>หมุดส่วนตัว`);m.addTo(markers);
+   }
+  }
+ }
+ requestAnimationFrame(drawBatch);
+}
+function updateStats(){$('total').textContent=all.length.toLocaleString();$('found').textContent=found.size.toLocaleString();$('fav').textContent=favs.size.toLocaleString()}
+function select(p){selected=p;const id=idOf(p);$('detail').style.display='block';$('dTitle').textContent=p.name||'ไม่ระบุชื่อ';$('dMeta').textContent=[p.district,kindLabel(p),p.edition?'ข้อมูลเพิ่มเติม: '+p.edition:''].filter(Boolean).join(' · ');const visual=detailImage(p);$('detailImage').onerror=()=>{if($('detailImage').dataset.fallbackDone==='1')return;$('detailImage').dataset.fallbackDone='1';const fallback=detailImage({...p,screenshot:null,image:null,image_url:null,imageUrl:null,thumbnail:null,thumbnail_url:null,photo:null,photo_url:null,picture:null,media:null,images:null});$('detailImage').src=fallback.src;$('detailImageNote').textContent='ไม่พบภาพต้นทาง · แสดงภาพประกอบแทน'};$('detailImage').dataset.fallbackDone='0';$('detailImage').src=visual.src;$('detailImage').alt='ภาพ '+(p.name||kindLabel(p));$('detailImageNote').textContent=visual.note;$('dDesc').textContent=thaiDescription(p);$('safeCodeBox').style.display=p.safeCode?'block':'none';if(p.safeCode){$('safeCodeValue').textContent=p.safeCode;$('safeCodeNote').textContent=p.safeNote||'รหัสจากคู่มือชุมชนผู้เล่น';$('copySafeCode').onclick=()=>{if(navigator.clipboard?.writeText)navigator.clipboard.writeText(p.safeCode).then(()=>alert('คัดลอกรหัสแล้ว')).catch(()=>alert('รหัส: '+p.safeCode));else alert('รหัส: '+p.safeCode)}}$('markFound').textContent=found.has(id)?'↶ ยกเลิกค้นพบ':'✓ ค้นพบแล้ว';$('toggleFav').textContent=favs.has(id)?'★ นำออกจากโปรด':'☆ รายการโปรด';}
+function search(){const q=$('search').value.trim().toLowerCase();let arr=q?all.filter(p=>[p.name,p.description,p.district,p.kind,p.type,p.safeCode].join(' ').toLowerCase().includes(q)):[];arr=arr.slice(0,80);$('results').innerHTML=arr.length?arr.map(p=>`<div class="result" data-id="${esc(idOf(p))}"><b>${esc(p.name||'ไม่ระบุชื่อสถานที่')}</b><small>${esc([p.district,kindLabel(p)].filter(Boolean).join(' · '))}</small></div>`).join(''):'<div class="result"><small>ไม่พบผลการค้นหา</small></div>';document.querySelectorAll('.result[data-id]').forEach(el=>el.onclick=()=>{const p=all.find(x=>idOf(x)===el.dataset.id);if(p){select(p);map.setView(pointXY(p),Math.max(map.getZoom(),4));}})}
+function normalizeLocations(data){return Array.isArray(data)?data:(data.locations||data.features||[]).map(f=>f.properties?{...f.properties,x:f.geometry?.coordinates?.[0],y:-f.geometry?.coordinates?.[1]}:f)}
+function showLastUpdated(){const t=Number(localStorage.getItem(UPDATE_KEY)||0);$('lastUpdated').textContent=t?'อัปเดตล่าสุด: '+new Date(t).toLocaleString('th-TH'):'ยังไม่เคยอัปเดตข้อมูล'}
+function useCachedData(){try{const raw=localStorage.getItem(CACHE_KEY);if(!raw)return false;const data=JSON.parse(raw);if(!Array.isArray(data)||!data.length)return false;all=data;attachSafeCodes();render();search();$('status').textContent=`ข้อมูลที่บันทึกไว้ · ${all.length.toLocaleString()} จุด`;return true}catch(_){return false}}
+let areaNoticeTimer=null;function showAreaNotice(count){const el=$('areaNotice');el.textContent=`พบพื้นที่ ${count.toLocaleString('th-TH')} จุด`;el.classList.add('show');clearTimeout(areaNoticeTimer);areaNoticeTimer=setTimeout(()=>el.classList.remove('show'),2800)}
+async function load(force=false){loadSafeCodeCache();const previousIds=new Set(all.map(idOf));if(!all.length)useCachedData();showLastUpdated();$('status').textContent=all.length?'กำลังตรวจสอบข้อมูลใหม่…':'กำลังโหลดข้อมูลสถานที่…';$('refreshData').disabled=true;try{const r=await fetch(BASE+'/data/locations.json?update='+Date.now(),{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);const data=normalizeLocations(await r.json());if(!Array.isArray(data)||!data.length)throw Error('ข้อมูลว่าง');all=data;attachSafeCodes();localStorage.setItem(CACHE_KEY,JSON.stringify(all));const now=Date.now();localStorage.setItem(UPDATE_KEY,String(now));const added=all.filter(p=>!previousIds.has(idOf(p)));render();search();showLastUpdated();$('status').textContent=`อัปเดตแล้ว · พบข้อมูล ${all.length.toLocaleString()} จุด`;if(added.length)showAreaNotice(added.length);map.fitBounds(bounds)}catch(e){if(!all.length){$('status').textContent='เชื่อมต่อไม่ได้ · ไม่มีข้อมูลสำรอง';$('results').innerHTML='<div class="result"><b>ไม่สามารถโหลดข้อมูลแผนที่ได้</b><small>ตรวจสอบอินเทอร์เน็ตแล้วลองใหม่</small></div>'}else{$('status').textContent='ใช้งานข้อมูลที่บันทึกไว้ · ยังตรวจสอบข้อมูลใหม่ไม่ได้'}console.error(e)}finally{$('refreshData').disabled=false;showLastUpdated()}}
+$('refreshData').onclick=()=>{load(true);refreshSafeCodes(true)};
+
+document.querySelectorAll('[data-kind]').forEach(cb=>cb.addEventListener('change',()=>{if(cb.dataset.kind==='all'&&cb.checked)document.querySelectorAll('[data-kind]').forEach(x=>{if(x!==cb)x.checked=false});if(cb.dataset.kind!=='all')document.querySelector('[data-kind="all"]').checked=false;render()}));
+let searchTimer=null;$('search').addEventListener('input',()=>{clearTimeout(searchTimer);searchTimer=setTimeout(search,180)});
+$('markFound').onclick=()=>{if(!selected)return;const id=idOf(selected);found.has(id)?found.delete(id):found.add(id);save();select(selected);render()};
+$('toggleFav').onclick=()=>{if(!selected)return;const id=idOf(selected);favs.has(id)?favs.delete(id):favs.add(id);save();select(selected);render()};
+$('focusPin').onclick=()=>{if(selected)map.setView(pointXY(selected),Math.max(map.getZoom(),4))};
+$('hideFound').onclick=()=>{hideFound=!hideFound;$('hideFound').textContent=hideFound?'แสดงที่พบแล้ว':'ซ่อนที่พบแล้ว';render()};
+$('day').onclick=()=>{tile.setUrl(`${BASE}/tiles/day/{z}/{z},{y},{x}.webp`);tileStyle='day'};
+$('night').onclick=()=>{tile.setUrl(`${BASE}/tiles/night/{z}/{z},{y},{x}.webp`);tileStyle='night'};
+$('zoomIn').onclick=()=>map.zoomIn();$('zoomOut').onclick=()=>map.zoomOut();$('home').onclick=()=>map.fitBounds(bounds);
+$('addPin').onclick=()=>{adding=!adding;$('addPin').textContent=adding?'แตะบนแผนที่เพื่อวางหมุด…':'＋ เพิ่มหมุดของฉัน'};
+map.on('click',e=>{if(!adding)return;const name=prompt('กรุณาตั้งชื่อหมุดของคุณ:');if(!name)return;custom.push({name,lat:e.latlng.lat,lng:e.latlng.lng});save();adding=false;$('addPin').textContent='＋ เพิ่มหมุดของฉัน';render()});
+$('export').onclick=()=>{const data={version:2,found:[...found],favorites:[...favs],customPins:custom};const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download='leonida-our-map-backup.json';a.click();URL.revokeObjectURL(a.href)};
+$('import').onclick=()=>$('fileInput').click();
+$('fileInput').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());found=new Set(d.found||[]);favs=new Set(d.favorites||[]);custom=d.customPins||[];save();render();alert('กู้คืนข้อมูลเรียบร้อยแล้ว')}catch(_){alert('ไฟล์ข้อมูลไม่ถูกต้อง')}};
+$('reset').onclick=()=>{document.querySelectorAll('[data-kind]').forEach(x=>x.checked=false);hideFound=false;$('hideFound').textContent='ซ่อนที่พบแล้ว';$('search').value='';search();render()};
+load();
+ refreshSafeCodes(true);
+ setInterval(()=>{const last=Number(localStorage.getItem(UPDATE_KEY)||0);if(Date.now()-last>UPDATE_INTERVAL)load();const safeLast=Number(localStorage.getItem(SAFE_CODES_UPDATED)||0);if(Date.now()-safeLast>SAFE_CODES_INTERVAL)refreshSafeCodes(true);},60*1000);
+ }
+})();
+</script>
+<script>
+(function(){
+const sh=document.getElementById('sheet'),$$=q=>document.querySelectorAll(q);
+const state=n=>{sh.classList.remove('half','full');if(n)sh.classList.add(n)};
+const tab=t=>{$$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));$$('section').forEach(p=>p.classList.toggle('on',p.dataset.page===t));sh.querySelector('.body').scrollTop=0};
+$$('nav button').forEach(b=>b.onclick=()=>{tab(b.dataset.tab);if(!sh.classList.contains('full'))state('half')});
+const g=document.getElementById('grab');let y=null;
+g.onpointerdown=e=>{y=e.clientY;g.setPointerCapture(e.pointerId)};
+g.onpointercancel=()=>y=null;
+g.onpointerup=e=>{if(y===null)return;const d=e.clientY-y,l=['','half','full'];let i=sh.classList.contains('full')?2:sh.classList.contains('half')?1:0;
+ i=Math.abs(d)<12?(i+1)%3:Math.max(0,Math.min(2,i+(d<0?1:-1)));y=null;state(l[i])};
+const q=document.getElementById('search');
+['focus','input'].forEach(ev=>q.addEventListener(ev,()=>{tab('explore');state('full')}));
+new MutationObserver(()=>{q.blur();tab('place');state('half')}).observe(document.getElementById('dTitle'),{childList:true});
+['addPin','focusPin'].forEach(id=>document.getElementById(id).addEventListener('click',()=>state('')));
+})();
+</script>
+</body></html>

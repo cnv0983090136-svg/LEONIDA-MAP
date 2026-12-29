@@ -1,0 +1,170 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-20",
+  "source": "GTABase safe locations map; cross-checked with GamesRadar and Dexerto",
+  "sourceUrl": "https://www.gtabase.com/gta-6/map/?feature=safe",
+  "notice": "รหัสร้านค้า/ธนาคาร/โรงรับจำนำบางแห่งสุ่มเปลี่ยนตามการเล่น ไม่ควรใช้รหัสคงที่จากรายการ",
+  "items": [
+    {
+      "name": "Kingpin Bowling",
+      "code": "0300",
+      "district": "Port Gellhorn",
+      "status": "fixed",
+      "note": "รหัสคงที่ · เบาะแสจากแผนที่ที่ Brooks Boatworks"
+    },
+    {
+      "name": "La Cascara Motel",
+      "code": "6969",
+      "district": "Port Gellhorn",
+      "status": "fixed",
+      "note": "รหัสคงที่ · เบาะแสจากแผนที่ที่ Brooks Boatworks"
+    },
+    {
+      "name": "Brooks Boatworks",
+      "code": "6823",
+      "district": "Port Gellhorn",
+      "status": "fixed",
+      "note": "รหัสคงที่ · แผนที่บนผนังชั้นบน"
+    },
+    {
+      "name": "Janjak's Garage",
+      "code": "4444",
+      "district": "La Perle",
+      "status": "fixed",
+      "note": "รหัสคงที่ · โน้ตบนตู้เย็นในสำนักงาน"
+    },
+    {
+      "name": "Biker Hideout",
+      "code": "1982",
+      "district": "Belville",
+      "status": "fixed",
+      "note": "รหัสคงที่ · รายงานในคู่มือชุมชน"
+    },
+    {
+      "name": "Farm Fix Meth Lab",
+      "code": "2121",
+      "district": "Belville",
+      "status": "fixed",
+      "note": "รหัสคงที่ · โน้ตในห้องแล็บ"
+    },
+    {
+      "name": "Illegal Sneaker Trade",
+      "code": "4124",
+      "district": "La Perle",
+      "status": "fixed",
+      "note": "รหัสคงที่ · คู่มือชุมชน"
+    },
+    {
+      "name": "Leonida Carrier Warehouse",
+      "code": "9256",
+      "district": "Balsero",
+      "status": "fixed",
+      "note": "รหัสคงที่ · คู่มือชุมชน"
+    },
+    {
+      "name": "Casa Guardia",
+      "code": "1965",
+      "district": "Little Cuba",
+      "status": "fixed",
+      "note": "รหัสคงที่ · คู่มือชุมชน"
+    },
+    {
+      "name": "Watson Bay Safe House",
+      "code": "1819",
+      "district": "Watson Bay",
+      "status": "fixed",
+      "note": "รหัสคงที่ · อีเมลในคอมพิวเตอร์ห้องครัว"
+    },
+    {
+      "name": "Palmer Fishing Warehouse",
+      "code": "1886",
+      "district": "Bobcat Key",
+      "status": "reported",
+      "note": "มีรายงานรหัส · ควรตรวจสอบในเกม"
+    },
+    {
+      "name": "Nova Auto Junkyard",
+      "code": "7777",
+      "district": "Hamlet",
+      "status": "fixed",
+      "note": "รหัสคงที่ · ตัวเลขบนผนังฝั่งตรงข้ามตู้เซฟ"
+    },
+    {
+      "name": "Sunrise RV Park",
+      "code": "6769",
+      "district": "Pelican Valley",
+      "status": "fixed",
+      "note": "รหัสคงที่ · โน้ตในกระท่อม Kingfishers"
+    },
+    {
+      "name": "Cottonmouth Lake trailer",
+      "code": "44017",
+      "district": "Grassrivers",
+      "status": "fixed",
+      "note": "รหัสคงที่ · โปสการ์ดในรถพ่วง"
+    },
+    {
+      "name": "Stormy's safe",
+      "code": "7869",
+      "district": "Leonida",
+      "status": "reported",
+      "note": "มีรายงานรหัส · ควรตรวจสอบในเกม"
+    },
+    {
+      "name": "Room 115",
+      "code": "4242",
+      "district": "Leonida",
+      "status": "reported",
+      "note": "มีรายงานรหัส · ควรตรวจสอบในเกม"
+    },
+    {
+      "name": "Slum house",
+      "code": "9790",
+      "district": "Leonida",
+      "status": "reported",
+      "note": "มีรายงานรหัส · ควรตรวจสอบในเกม"
+    },
+    {
+      "name": "Chatfield Storage",
+      "code": "5800",
+      "district": "Waxman Island",
+      "status": "fixed",
+      "note": "รหัสคงที่ · อีเมลบนแล็ปท็อปในตู้คอนเทนเนอร์"
+    },
+    {
+      "name": "Saber Shipping Facility",
+      "code": "1122",
+      "district": "Balsero",
+      "status": "fixed",
+      "note": "รหัสคงที่ · คู่มือชุมชน"
+    },
+    {
+      "name": "Saber Shipping Yard",
+      "code": "8046",
+      "district": "Little Cuba",
+      "status": "fixed",
+      "note": "รหัสคงที่ · คู่มือชุมชน"
+    },
+    {
+      "name": "Pelican Valley research outpost",
+      "code": "0072",
+      "district": "Pelican Valley",
+      "status": "fixed",
+      "note": "รหัสคงที่ · ปริศนาในคอมพิวเตอร์ (รหัสผ่าน CLEAVES)"
+    },
+    {
+      "name": "Marbelle Hotel",
+      "code": "955214",
+      "district": "Crosstown",
+      "status": "fixed",
+      "note": "รหัสคงที่ · โน้ตบนดาดฟ้า"
+    },
+    {
+      "name": "Black Eagle warehouse",
+      "code": "031462",
+      "district": "Leonida",
+      "status": "fixed",
+      "note": "รหัสตู้เซฟ · ประตูใช้รหัส 789987"
+    }
+  ]
+}
